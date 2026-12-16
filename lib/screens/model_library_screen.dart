@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../controllers/model_controller.dart';
 import '../services/model_manager.dart';
 import '../models/ai_model_info.dart';
+import '../widgets/liquid_glass.dart';
 import '../widgets/model_card.dart';
 
 class ModelLibraryScreen extends StatelessWidget {
@@ -45,40 +46,39 @@ class _ModelLibraryBodyState extends State<_ModelLibraryBody> {
     return Column(
       children: [
         // ── Top bar ──────────────────────────────────
-        Container(
-          padding: EdgeInsets.only(
-            top: widget.showBackButton ? MediaQuery.of(context).padding.top : 0,
-            left: 4,
-            right: 4,
-          ),
-          decoration: BoxDecoration(
-            color: context.bg,
-            border: Border(
-              bottom: BorderSide(color: context.border, width: 0.5),
+        GlassBar(
+          child: Container(
+            padding: EdgeInsets.only(
+              top: widget.showBackButton
+                  ? MediaQuery.of(context).padding.top
+                  : 0,
+              left: 12,
+              right: 12,
             ),
-          ),
-          child: SizedBox(
-            height: 52,
-            child: Row(
-              children: [
-                if (widget.showBackButton)
-                  IconButton(
-                    icon: Icon(Icons.arrow_back_rounded, color: context.text),
-                    onPressed: () => Get.back(),
+            child: SizedBox(
+              height: 56,
+              child: Row(
+                children: [
+                  if (widget.showBackButton) ...[
+                    GlassIconButton(
+                      icon: Icons.arrow_back_rounded,
+                      size: 38,
+                      onTap: () => Get.back(),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Text(
+                    'Models',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: context.text,
+                    ),
                   ),
-                if (!widget.showBackButton) const SizedBox(width: 12),
-                Text(
-                  'Models',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: context.text,
-                  ),
-                ),
-                const Spacer(),
-                _ImportButton(ctrl: ctrl),
-                const SizedBox(width: 8),
-              ],
+                  const Spacer(),
+                  _ImportButton(ctrl: ctrl),
+                ],
+              ),
             ),
           ),
         ),
@@ -246,26 +246,37 @@ class _ModelLibraryBodyState extends State<_ModelLibraryBody> {
 
   Widget _chip(BuildContext context, String label, _Filter filter) {
     final selected = _filter == filter;
+    final pill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: selected ? context.accent : Colors.transparent,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: context.accent.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : const [],
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          color: selected ? Colors.white : context.textM,
+        ),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(right: 8, top: 8, bottom: 8),
-      child: FilterChip(
-        label: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected ? Colors.white : context.textM,
-          ),
-        ),
-        selected: selected,
-        onSelected: (_) => setState(() => _filter = filter),
-        selectedColor: AppColors.accent,
-        backgroundColor: context.bgPanel,
-        side: BorderSide(color: selected ? AppColors.accent : context.border),
-        showCheckmark: false,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.compact,
+      child: PressableScale(
+        onTap: () => setState(() => _filter = filter),
+        child: selected
+            ? pill
+            : LiquidGlass(radius: 999, shadow: false, child: pill),
       ),
     );
   }
@@ -276,16 +287,28 @@ class _ModelLibraryBodyState extends State<_ModelLibraryBody> {
     String filename,
   ) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.bgPanel,
-        border: Border.all(color: context.border),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.border, width: 0.5),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         children: [
-          Icon(Icons.description_outlined, size: 18, color: context.textM),
+          LiquidGlass(
+            radius: 12,
+            shadow: false,
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(
+                Icons.description_outlined,
+                size: 20,
+                color: context.accent,
+              ),
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
@@ -295,20 +318,14 @@ class _ModelLibraryBodyState extends State<_ModelLibraryBody> {
             ),
           ),
           const SizedBox(width: 8),
-          ElevatedButton(
+          FilledButton(
             onPressed: () => ctrl.loadModel(filename),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.green,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
             ),
             child: const Text(
               'Load',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -317,13 +334,16 @@ class _ModelLibraryBodyState extends State<_ModelLibraryBody> {
   }
 
   Widget _sectionTitle(BuildContext context, String text) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: context.textM,
-        letterSpacing: 0.3,
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: context.textD,
+          letterSpacing: 0.6,
+        ),
       ),
     );
   }
@@ -335,28 +355,19 @@ class _ModelLibraryBodyState extends State<_ModelLibraryBody> {
   ) {
     Get.dialog(
       AlertDialog(
-        backgroundColor: context.bgPanel,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Delete Model File', style: TextStyle(color: context.text)),
+        title: const Text('Delete Model File'),
         content: Text(
           'Delete ${model.name}? (${model.sizeGb} GB will be freed)',
-          style: TextStyle(color: context.textM),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('Cancel', style: TextStyle(color: context.textD)),
-          ),
-          ElevatedButton(
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          FilledButton(
             onPressed: () {
               ctrl.deleteModel(model.filename);
               Get.back();
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.red,
-              elevation: 0,
-            ),
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -370,22 +381,13 @@ class _ModelLibraryBodyState extends State<_ModelLibraryBody> {
   ) {
     Get.dialog(
       AlertDialog(
-        backgroundColor: context.bgPanel,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          'Remove Custom Model',
-          style: TextStyle(color: context.text),
-        ),
+        title: const Text('Remove Custom Model'),
         content: Text(
           'Remove "${model.name}" from your library?\nThis will also delete the downloaded file if any.',
-          style: TextStyle(color: context.textM),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('Cancel', style: TextStyle(color: context.textD)),
-          ),
-          ElevatedButton(
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          FilledButton(
             onPressed: () {
               ctrl.deleteCustomModel(model);
               Get.back();
@@ -395,11 +397,8 @@ class _ModelLibraryBodyState extends State<_ModelLibraryBody> {
                 snackPosition: SnackPosition.BOTTOM,
               );
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.red,
-              elevation: 0,
-            ),
-            child: const Text('Remove', style: TextStyle(color: Colors.white)),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
+            child: const Text('Remove'),
           ),
         ],
       ),
@@ -414,29 +413,35 @@ class _ImportButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.accent,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: () => _showImportOptions(context),
-        borderRadius: BorderRadius.circular(20),
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.add_rounded, size: 18, color: Colors.white),
-              SizedBox(width: 4),
-              Text(
-                'Import',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
+    return PressableScale(
+      onTap: () => _showImportOptions(context),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        decoration: BoxDecoration(
+          color: context.accent,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: [
+            BoxShadow(
+              color: context.accent.withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.add_rounded, size: 18, color: Colors.white),
+            SizedBox(width: 4),
+            Text(
+              'Import',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -445,10 +450,6 @@ class _ImportButton extends StatelessWidget {
   void _showImportOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: context.bg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (_) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
@@ -527,10 +528,10 @@ class _ImportButton extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: color.withOpacity(0.15),
-          borderRadius: BorderRadius.circular(10),
+          color: color,
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: color, size: 20),
+        child: Icon(icon, color: Colors.white, size: 20),
       ),
       title: Text(title, style: TextStyle(color: context.text, fontSize: 15)),
       subtitle: Text(
@@ -547,37 +548,16 @@ class _ImportButton extends StatelessWidget {
 
     Get.dialog(
       AlertDialog(
-        backgroundColor: context.bgPanel,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          'Add Model from URL',
-          style: TextStyle(color: context.text),
-        ),
+        title: const Text('Add Model from URL'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameCtrl,
               style: TextStyle(color: context.text, fontSize: 14),
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'Model Name',
-                labelStyle: TextStyle(color: context.textD, fontSize: 13),
                 hintText: 'e.g. Mistral 7B Uncensored',
-                hintStyle: TextStyle(color: context.textD.withOpacity(0.5)),
-                filled: true,
-                fillColor: context.bgInput,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: context.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: context.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.accent),
-                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -585,35 +565,16 @@ class _ImportButton extends StatelessWidget {
               controller: urlCtrl,
               style: TextStyle(color: context.text, fontSize: 14),
               maxLines: 2,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'Download URL',
-                labelStyle: TextStyle(color: context.textD, fontSize: 13),
                 hintText: 'https://huggingface.co/.../model.gguf',
-                hintStyle: TextStyle(color: context.textD.withOpacity(0.5)),
-                filled: true,
-                fillColor: context.bgInput,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: context.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: context.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: AppColors.accent),
-                ),
               ),
             ),
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('Cancel', style: TextStyle(color: context.textD)),
-          ),
-          ElevatedButton(
+          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
+          FilledButton(
             onPressed: () {
               final name = nameCtrl.text.trim();
               final url = urlCtrl.text.trim();
@@ -636,17 +597,7 @@ class _ImportButton extends StatelessWidget {
               Get.back();
               ctrl.addCustomUrlModel(name: name, url: url);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accent,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: const Text(
-              'Add Model',
-              style: TextStyle(color: Colors.white),
-            ),
+            child: const Text('Add Model'),
           ),
         ],
       ),
