@@ -11,6 +11,7 @@ import '../services/wakelock_service.dart';
 import '../services/log_service.dart';
 import '../services/background_optimizer_service.dart';
 import '../routes/app_routes.dart';
+import '../widgets/liquid_glass.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -80,29 +81,25 @@ class _SplashScreenState extends State<SplashScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Logo
-            Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.accentGradient,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.accent.withValues(alpha: 0.3),
-                        blurRadius: 30,
-                        spreadRadius: 5,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.bolt_rounded,
-                    size: 42,
-                    color: Colors.white,
+            LiquidGlass(
+                  radius: 999,
+                  child: SizedBox(
+                    width: 88,
+                    height: 88,
+                    child: Icon(
+                      Icons.bolt_rounded,
+                      size: 44,
+                      color: context.accent,
+                    ),
                   ),
                 )
                 .animate()
                 .fadeIn(duration: 600.ms)
-                .scale(begin: const Offset(0.8, 0.8)),
+                .scale(
+                  begin: const Offset(0.8, 0.8),
+                  duration: 700.ms,
+                  curve: Curves.easeOutBack,
+                ),
             const SizedBox(height: 24),
             Text(
               'Uncensored Local AI',
@@ -115,16 +112,16 @@ class _SplashScreenState extends State<SplashScreen> {
             ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
             const SizedBox(height: 8),
             Text(
-              'Run uncensored LLMs natively on any device 🔓',
+              'Run local LLMs natively on any device',
               style: TextStyle(fontSize: 13, color: context.textM),
             ).animate().fadeIn(delay: 400.ms, duration: 600.ms),
             const SizedBox(height: 40),
-            const SizedBox(
+            SizedBox(
               width: 24,
               height: 24,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                valueColor: AlwaysStoppedAnimation(AppColors.accent),
+                valueColor: AlwaysStoppedAnimation(context.accent),
               ),
             ).animate().fadeIn(delay: 600.ms),
             const SizedBox(height: 16),
