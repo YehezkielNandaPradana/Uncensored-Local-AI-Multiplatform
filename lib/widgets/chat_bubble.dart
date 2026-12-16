@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:get/get.dart';
 
 import '../theme/app_colors.dart';
 import '../models/message_model.dart';
 import '../services/llm_service.dart';
+import 'liquid_glass.dart';
 
+/// iMessage-style bubbles: user messages are solid iOS-blue on the right,
+/// AI replies sit in white / charcoal cards on the left.
 class ChatBubble extends StatelessWidget {
   final MessageModel message;
+
   /// If true, this is the last AI message and we show speed info
   final bool showSpeed;
 
@@ -17,160 +22,212 @@ class ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUser = message.isUser;
-    final isSmall = MediaQuery.of(context).size.width < 600;
+    final width = MediaQuery.of(context).size.width;
+    final isSmall = width < 600;
     final hPad = isSmall ? 16.0 : 24.0;
+    final maxBubbleWidth = width * (isSmall ? 0.80 : 0.72);
 
-    return Container(
-      width: double.infinity,
-      color: isUser ? Colors.transparent : context.bgMsgAi,
-      padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Avatar
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: isUser ? context.textM : AppColors.accent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              isUser ? Icons.person_rounded : Icons.bolt_rounded,
-              size: 16,
-              color: Colors.white,
+    return Padding(
+          padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 3),
+          child: Align(
+            alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxBubbleWidth),
+              child: isUser
+                  ? _buildUserBubble(context)
+                  : _buildAiBubble(context),
             ),
           ),
-          const SizedBox(width: 14),
+        )
+        .animate()
+        .fadeIn(duration: 200.ms)
+        .slideY(begin: 0.05, duration: 240.ms, curve: Curves.easeOutCubic);
+  }
 
-          // Content
-          Expanded(
-            child: _buildContent(context, isUser),
+  Widget _buildUserBubble(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: context.accent,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+          bottomLeft: Radius.circular(20),
+          bottomRight: Radius.circular(6),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: context.accent.withValues(alpha: 0.15),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
+      ),
+      child: SelectableText(
+        message.content,
+        style: const TextStyle(fontSize: 15, color: Colors.white, height: 1.45),
       ),
     );
   }
 
-  Widget _buildContent(BuildContext context, bool isUser) {
-    if (isUser) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 3),
-        child: Text(
-          message.content,
-          style: TextStyle(
-            fontSize: 15,
-            color: context.text,
-            height: 1.6,
-          ),
+  Widget _buildAiBubble(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: context.bgMsgAi,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+          bottomLeft: Radius.circular(6),
+          bottomRight: Radius.circular(20),
         ),
-      );
-    }
-
-    // AI: render markdown
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: MarkdownBody(
+        border: Border.all(color: context.border, width: 0.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: context.isDark ? 0.25 : 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MarkdownBody(
             data: message.content,
             selectable: true,
             styleSheet: MarkdownStyleSheet(
-              p: TextStyle(fontSize: 15, color: context.text, height: 1.7),
-              h1: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: context.text),
-              h2: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: context.text),
-              h3: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: context.text),
+              p: TextStyle(fontSize: 15, color: context.text, height: 1.55),
+              h1: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: context.text,
+              ),
+              h2: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: context.text,
+              ),
+              h3: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: context.text,
+              ),
+              a: TextStyle(
+                color: context.accent,
+                decoration: TextDecoration.none,
+              ),
               code: TextStyle(
                 fontFamily: 'monospace',
                 fontSize: 13,
-                color: const Color(0xFFE6EDF3),
+                color: context.text,
                 backgroundColor: context.isDark
-                    ? Colors.white.withOpacity(0.08)
-                    : Colors.black.withOpacity(0.06),
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.black.withValues(alpha: 0.05),
               ),
               codeblockDecoration: BoxDecoration(
-                color: const Color(0xFF1E1E2E),
-                borderRadius: BorderRadius.circular(8),
+                color: context.isDark
+                    ? AppColors.darkBg
+                    : const Color(0xFFEEF2F8),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.border, width: 0.5),
               ),
               codeblockPadding: const EdgeInsets.all(14),
               blockquoteDecoration: BoxDecoration(
-                color: AppColors.accent.withOpacity(0.08),
-                border: const Border(
-                  left: BorderSide(color: AppColors.accent, width: 3),
+                color: context.accent.withValues(alpha: 0.07),
+                border: Border(
+                  left: BorderSide(color: context.accent, width: 3),
                 ),
               ),
-              blockquotePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              blockquotePadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 8,
+              ),
               listBullet: TextStyle(color: context.text),
-              tableHead: TextStyle(fontWeight: FontWeight.w600, color: context.text, fontSize: 14),
+              tableHead: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: context.text,
+                fontSize: 14,
+              ),
               tableBody: TextStyle(color: context.text, fontSize: 14),
-              tableBorder: TableBorder.all(color: context.border),
-              tableCellsPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              tableBorder: TableBorder.all(color: context.border, width: 0.5),
+              tableCellsPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
               horizontalRuleDecoration: BoxDecoration(
-                border: Border(top: BorderSide(color: context.border)),
+                border: Border(
+                  top: BorderSide(color: context.border, width: 0.5),
+                ),
               ),
             ),
           ),
-        ),
 
-        // Action row: Copy + Speed
-        if (message.content.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Row(
-              children: [
-                // Copy button
-                InkWell(
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: message.content));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Copied to clipboard'),
-                        duration: Duration(seconds: 1),
-                        behavior: SnackBarBehavior.floating,
+          // Action row: Copy + Speed
+          if (message.content.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PressableScale(
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: message.content));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Copied to clipboard'),
+                          duration: Duration(seconds: 1),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                    child: LiquidGlass(
+                      radius: 999,
+                      shadow: false,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
                       ),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.copy_rounded, size: 14, color: context.textD),
-                        const SizedBox(width: 4),
-                        Text('Copy', style: TextStyle(fontSize: 12, color: context.textD)),
-                      ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.copy_rounded,
+                            size: 13,
+                            color: context.textM,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Copy',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.textM,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-
-                // Speed indicator (on the last AI message)
-                if (showSpeed) ...[
-                  const SizedBox(width: 12),
-                  Obx(() {
-                    final llm = Get.find<LlmService>();
-                    final speed = llm.isGenerating.value
-                        ? llm.tokensPerSecond.value
-                        : llm.lastGenerationSpeed.value;
-                    if (speed <= 0) return const SizedBox.shrink();
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.speed_rounded, size: 14, color: context.textD),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${speed.toStringAsFixed(1)} t/s',
-                          style: TextStyle(fontSize: 12, color: context.textD),
-                        ),
-                      ],
-                    );
-                  }),
+                  if (showSpeed) ...[
+                    const SizedBox(width: 8),
+                    Obx(() {
+                      final llm = Get.find<LlmService>();
+                      final speed = llm.isGenerating.value
+                          ? llm.tokensPerSecond.value
+                          : llm.lastGenerationSpeed.value;
+                      if (speed <= 0) return const SizedBox.shrink();
+                      return GlassPill(
+                        label: '${speed.toStringAsFixed(1)} t/s',
+                        color: context.textM,
+                        icon: Icons.speed_rounded,
+                      );
+                    }),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
