@@ -1,9 +1,12 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+
 import '../theme/app_colors.dart';
 import '../services/local_api_server_service.dart';
+import '../widgets/liquid_glass.dart';
 
 class ApiEndpointsScreen extends StatefulWidget {
   const ApiEndpointsScreen({super.key});
@@ -14,13 +17,17 @@ class ApiEndpointsScreen extends StatefulWidget {
 
 class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
   final apiServer = Get.find<LocalApiServerService>();
-  
+
   bool _testing = false;
   String _testResult = '';
 
   Future<void> _testEndpoint(String path) async {
     if (!apiServer.isRunning.value) {
-      Get.snackbar('Error', 'API server is not running', snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Error',
+        'API server is not running',
+        snackPosition: SnackPosition.BOTTOM,
+      );
       return;
     }
 
@@ -32,10 +39,13 @@ class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
     try {
       // Always use localhost for internal testing, even if bound to 0.0.0.0
       final url = 'http://127.0.0.1:${apiServer.port.value}$path';
-      final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 5));
-      
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 5));
+
       if (response.statusCode == 200) {
-        final jsonStr = const JsonEncoder.withIndent('  ').convert(jsonDecode(response.body));
+        final jsonStr = const JsonEncoder.withIndent('  ')
+            .convert(jsonDecode(response.body));
         setState(() {
           _testResult = 'Status: 200 OK\n\n$jsonStr';
         });
@@ -59,28 +69,46 @@ class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.bg,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: context.bgPanel,
-        title: const Text('Sample Endpoints', style: TextStyle(fontSize: 16)),
-        elevation: 0,
-        centerTitle: true,
+        flexibleSpace: const GlassBar(child: SizedBox.expand()),
+        leadingWidth: 62,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: GlassIconButton(
+            icon: Icons.arrow_back_rounded,
+            size: 38,
+            onTap: () => Get.back(),
+          ),
+        ),
+        title: const Text('Sample Endpoints'),
       ),
       body: Obx(() {
         final baseUrl = apiServer.baseUrl;
         final running = apiServer.isRunning.value;
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            MediaQuery.of(context).padding.top + 72,
+            16,
+            24,
+          ),
           children: [
             // Status Header
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: running ? AppColors.green.withOpacity(0.1) : AppColors.red.withOpacity(0.1),
+                color: running
+                    ? AppColors.green.withValues(alpha: 0.1)
+                    : AppColors.red.withValues(alpha: 0.1),
                 border: Border.all(
-                  color: running ? AppColors.green.withOpacity(0.3) : AppColors.red.withOpacity(0.3),
+                  width: 0.5,
+                  color: running
+                      ? AppColors.green.withValues(alpha: 0.3)
+                      : AppColors.red.withValues(alpha: 0.3),
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
                 children: [
@@ -103,7 +131,10 @@ class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
                         if (running)
                           Text(
                             'Base URL: $baseUrl',
-                            style: TextStyle(color: context.textD, fontSize: 12),
+                            style: TextStyle(
+                              color: context.textD,
+                              fontSize: 12,
+                            ),
                           ),
                       ],
                     ),
@@ -115,7 +146,12 @@ class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
 
             Text(
               'How to Access',
-              style: TextStyle(color: context.text, fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: context.text,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -133,7 +169,7 @@ class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
               onTest: () => _testEndpoint('/v1/models'),
             ),
             const SizedBox(height: 16),
-            
+
             _buildEndpointCard(
               context: context,
               method: 'POST',
@@ -148,27 +184,34 @@ class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
             if (_testResult.isNotEmpty) ...[
               Text(
                 'Test Output',
-                style: TextStyle(color: context.text, fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: context.text,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 8),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: context.isDark ? Colors.black26 : Colors.grey[200],
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: context.border),
+                  color: context.isDark
+                      ? AppColors.darkBg
+                      : const Color(0xFFEEF2F8),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: context.border, width: 0.5),
                 ),
                 child: SelectableText(
                   _testResult,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'monospace',
                     fontSize: 12,
-                    color: AppColors.accentHi,
+                    color: context.text,
+                    height: 1.5,
                   ),
                 ),
               ),
-            ]
+            ],
           ],
         );
       }),
@@ -188,8 +231,15 @@ class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
     return Container(
       decoration: BoxDecoration(
         color: context.bgPanel,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: context.border),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: context.border, width: 0.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: context.isDark ? 0.25 : 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,21 +248,7 @@ class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: methodColor.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    method,
-                    style: TextStyle(
-                      color: methodColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
+                GlassPill(label: method, color: methodColor),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -225,13 +261,14 @@ class _ApiEndpointsScreenState extends State<ApiEndpointsScreen> {
                   ),
                 ),
                 if (onTest != null)
-                  ElevatedButton(
+                  FilledButton(
                     onPressed: _testing ? null : onTest,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.accent,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                      minimumSize: const Size(60, 30),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 0,
+                      ),
+                      minimumSize: const Size(64, 32),
                     ),
                     child: const Text('Test', style: TextStyle(fontSize: 12)),
                   ),
