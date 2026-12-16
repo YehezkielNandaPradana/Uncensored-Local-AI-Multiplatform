@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -10,6 +11,7 @@ import '../services/local_api_server_service.dart';
 import '../services/model_manager.dart';
 import '../services/background_optimizer_service.dart';
 import '../services/chat_storage_service.dart';
+import '../widgets/liquid_glass.dart';
 
 class SettingsScreen extends StatelessWidget {
   /// When true, no Scaffold — just the body content for embedding in tabs.
@@ -45,37 +47,35 @@ class _SettingsBody extends StatelessWidget {
     return Column(
       children: [
         // ── Top bar ──────────────────────────────────
-        Container(
-          padding: EdgeInsets.only(
-            top: showBackButton ? MediaQuery.of(context).padding.top : 0,
-            left: 4,
-            right: 4,
-          ),
-          decoration: BoxDecoration(
-            color: context.bg,
-            border: Border(
-              bottom: BorderSide(color: context.border, width: 0.5),
+        GlassBar(
+          child: Container(
+            padding: EdgeInsets.only(
+              top: showBackButton ? MediaQuery.of(context).padding.top : 0,
+              left: 12,
+              right: 12,
             ),
-          ),
-          child: SizedBox(
-            height: 52,
-            child: Row(
-              children: [
-                if (showBackButton)
-                  IconButton(
-                    icon: Icon(Icons.arrow_back_rounded, color: context.text),
-                    onPressed: () => Get.back(),
+            child: SizedBox(
+              height: 56,
+              child: Row(
+                children: [
+                  if (showBackButton) ...[
+                    GlassIconButton(
+                      icon: Icons.arrow_back_rounded,
+                      size: 38,
+                      onTap: () => Get.back(),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Text(
+                    'Settings',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: context.text,
+                    ),
                   ),
-                if (!showBackButton) const SizedBox(width: 16),
-                Text(
-                  'Settings',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: context.text,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -83,7 +83,7 @@ class _SettingsBody extends StatelessWidget {
         // ── Body ─────────────────────────────────────
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
             children: [
               // ── Appearance ────────────────────────────────
               _sectionHeader(context, 'Appearance'),
@@ -94,7 +94,7 @@ class _SettingsBody extends StatelessWidget {
                   () => SwitchListTile(
                     title: Text(
                       'Dark Mode',
-                      style: TextStyle(color: context.text, fontSize: 14),
+                      style: TextStyle(color: context.text, fontSize: 15),
                     ),
                     subtitle: Text(
                       themeCtrl.isDarkMode
@@ -102,15 +102,16 @@ class _SettingsBody extends StatelessWidget {
                           : 'Using light theme',
                       style: TextStyle(color: context.textD, fontSize: 12),
                     ),
-                    secondary: Icon(
+                    secondary: _iconTile(
                       themeCtrl.isDarkMode
                           ? Icons.dark_mode_rounded
                           : Icons.light_mode_rounded,
-                      color: context.textM,
+                      themeCtrl.isDarkMode
+                          ? const Color(0xFF48484A)
+                          : AppColors.accent,
                     ),
                     value: themeCtrl.isDarkMode,
                     onChanged: (val) => themeCtrl.toggleTheme(),
-                    activeThumbColor: AppColors.accent,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 4,
@@ -124,24 +125,35 @@ class _SettingsBody extends StatelessWidget {
                 _card(
                   context,
                   child: ListTile(
+                    leading: _iconTile(
+                      Icons.battery_charging_full_rounded,
+                      AppColors.green,
+                    ),
                     title: Text(
                       'Battery Optimization',
-                      style: TextStyle(color: context.text, fontSize: 14),
+                      style: TextStyle(color: context.text, fontSize: 15),
                     ),
                     subtitle: Text(
                       'Disable to prevent background killing',
                       style: TextStyle(color: context.textD, fontSize: 12),
                     ),
                     trailing: FutureBuilder<bool>(
-                      future: BackgroundOptimizerService.isOptimizationDisabled(),
+                      future:
+                          BackgroundOptimizerService.isOptimizationDisabled(),
                       builder: (context, snapshot) {
                         final disabled = snapshot.data ?? false;
                         if (disabled) {
-                          return const Icon(Icons.check_circle_rounded,
-                              color: AppColors.green, size: 20);
+                          return const Icon(
+                            Icons.check_circle_rounded,
+                            color: AppColors.green,
+                            size: 20,
+                          );
                         }
-                        return const Icon(Icons.arrow_forward_ios_rounded,
-                            size: 14, color: AppColors.orange);
+                        return const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 14,
+                          color: AppColors.orange,
+                        );
                       },
                     ),
                     contentPadding: const EdgeInsets.symmetric(
@@ -181,23 +193,8 @@ class _SettingsBody extends StatelessWidget {
                     color: context.text,
                     height: 1.5,
                   ),
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     hintText: 'e.g. You are a helpful assistant...',
-                    hintStyle: TextStyle(color: context.textD),
-                    filled: true,
-                    fillColor: context.bgInput,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: context.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: context.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.accent),
-                    ),
                   ),
                   onChanged: (v) => chatCtrl.setGlobalSystemPrompt(v),
                 ),
@@ -238,19 +235,13 @@ class _SettingsBody extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.thermostat_rounded,
-                          size: 20,
-                          color: context.textM,
-                        ),
+                        _iconTile(Icons.thermostat_rounded, AppColors.orange),
                         Expanded(
                           child: Slider(
                             value: chatCtrl.temperature.value,
                             min: 0.0,
                             max: 2.0,
                             divisions: 20,
-                            activeColor: AppColors.accent,
-                            inactiveColor: context.border,
                             label: chatCtrl.temperature.value.toStringAsFixed(
                               1,
                             ),
@@ -258,8 +249,13 @@ class _SettingsBody extends StatelessWidget {
                           ),
                         ),
                         Container(
-                          width: 44,
+                          width: 48,
+                          padding: const EdgeInsets.symmetric(vertical: 5),
                           alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: context.bgHover.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
                           child: Text(
                             chatCtrl.temperature.value.toStringAsFixed(1),
                             style: TextStyle(
@@ -322,7 +318,7 @@ class _SettingsBody extends StatelessWidget {
                         SwitchListTile(
                           title: Text(
                             'Local API server',
-                            style: TextStyle(color: context.text, fontSize: 14),
+                            style: TextStyle(color: context.text, fontSize: 15),
                           ),
                           subtitle: Text(
                             'OpenAI base URL: ${apiServer.baseUrl}',
@@ -331,9 +327,9 @@ class _SettingsBody extends StatelessWidget {
                               fontSize: 12,
                             ),
                           ),
-                          secondary: Icon(
+                          secondary: _iconTile(
                             Icons.api_rounded,
-                            color: running ? AppColors.accent : context.textM,
+                            context.accent,
                           ),
                           value: running,
                           onChanged: starting
@@ -353,14 +349,13 @@ class _SettingsBody extends StatelessWidget {
                                     );
                                   }
                                 },
-                          activeThumbColor: AppColors.accent,
                           contentPadding: EdgeInsets.zero,
                         ),
                         const SizedBox(height: 12),
                         SwitchListTile(
                           title: Text(
                             'Allow External Connections',
-                            style: TextStyle(color: context.text, fontSize: 14),
+                            style: TextStyle(color: context.text, fontSize: 15),
                           ),
                           subtitle: Text(
                             'Listen on 0.0.0.0 instead of localhost',
@@ -368,6 +363,10 @@ class _SettingsBody extends StatelessWidget {
                               color: context.textD,
                               fontSize: 12,
                             ),
+                          ),
+                          secondary: _iconTile(
+                            Icons.wifi_rounded,
+                            AppColors.orange,
                           ),
                           value: apiServer.allInterfaces.value,
                           onChanged: starting
@@ -383,26 +382,34 @@ class _SettingsBody extends StatelessWidget {
                                     );
                                   }
                                 },
-                          activeThumbColor: AppColors.orange,
                           contentPadding: EdgeInsets.zero,
                         ),
                         if (apiServer.allInterfaces.value)
                           Container(
                             margin: const EdgeInsets.only(top: 4, bottom: 8),
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.orange.withOpacity(0.1),
-                              border: Border.all(color: AppColors.orange.withOpacity(0.3)),
-                              borderRadius: BorderRadius.circular(8),
+                              color: AppColors.orange.withValues(alpha: 0.1),
+                              border: Border.all(
+                                color: AppColors.orange.withValues(alpha: 0.3),
+                              ),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.orange),
+                                const Icon(
+                                  Icons.warning_amber_rounded,
+                                  size: 16,
+                                  color: AppColors.orange,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Anyone on your network can access your loaded model.',
-                                    style: TextStyle(fontSize: 11, color: context.text),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: context.text,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -420,8 +427,10 @@ class _SettingsBody extends StatelessWidget {
                                     : Future.value(null),
                                 builder: (context, snapshot) {
                                   String url = apiServer.baseUrl;
-                                  if (apiServer.allInterfaces.value && snapshot.hasData) {
-                                    url = 'http://${snapshot.data}:${apiServer.port.value}/v1';
+                                  if (apiServer.allInterfaces.value &&
+                                      snapshot.hasData) {
+                                    url =
+                                        'http://${snapshot.data}:${apiServer.port.value}/v1';
                                   }
                                   return SelectableText(
                                     url,
@@ -431,7 +440,7 @@ class _SettingsBody extends StatelessWidget {
                                       fontWeight: FontWeight.w500,
                                     ),
                                   );
-                                }
+                                },
                               ),
                             ),
                           ],
@@ -442,31 +451,10 @@ class _SettingsBody extends StatelessWidget {
                           initialValue: apiServer.port.value.toString(),
                           keyboardType: TextInputType.number,
                           style: TextStyle(color: context.text, fontSize: 13),
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             labelText: 'Port',
                             helperText:
                                 'Use API key "local" in clients that require one.',
-                            labelStyle: TextStyle(color: context.textM),
-                            helperStyle: TextStyle(
-                              color: context.textD,
-                              fontSize: 11,
-                            ),
-                            filled: true,
-                            fillColor: context.bgInput,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(color: context.border),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(color: context.border),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: const BorderSide(
-                                color: AppColors.accent,
-                              ),
-                            ),
                           ),
                           onFieldSubmitted: (value) async {
                             final parsed = int.tryParse(value.trim());
@@ -506,12 +494,7 @@ class _SettingsBody extends StatelessWidget {
                             icon: const Icon(Icons.api_rounded, size: 18),
                             label: const Text('Sample Endpoints & Testing'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: context.text,
-                              side: BorderSide(color: context.border),
                               padding: const EdgeInsets.symmetric(vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
                             ),
                           ),
                         ),
@@ -542,11 +525,7 @@ class _SettingsBody extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.folder_outlined,
-                        size: 20,
-                        color: context.textM,
-                      ),
+                      _iconTile(Icons.folder_rounded, const Color(0xFF8E8E93)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -575,27 +554,14 @@ class _SettingsBody extends StatelessWidget {
                 onPressed: () {
                   Get.dialog(
                     AlertDialog(
-                      backgroundColor: context.bgPanel,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      title: Text(
-                        'Delete All Chats?',
-                        style: TextStyle(color: context.text),
-                      ),
-                      content: Text(
-                        'This cannot be undone.',
-                        style: TextStyle(color: context.textM),
-                      ),
+                      title: const Text('Delete All Chats?'),
+                      content: const Text('This cannot be undone.'),
                       actions: [
                         TextButton(
                           onPressed: () => Get.back(),
-                          child: Text(
-                            'Cancel',
-                            style: TextStyle(color: context.textD),
-                          ),
+                          child: const Text('Cancel'),
                         ),
-                        ElevatedButton(
+                        FilledButton(
                           onPressed: () {
                             chatCtrl.chats.clear();
                             chatCtrl.activeChatId.value = null;
@@ -606,14 +572,10 @@ class _SettingsBody extends StatelessWidget {
                               snackPosition: SnackPosition.BOTTOM,
                             );
                           },
-                          style: ElevatedButton.styleFrom(
+                          style: FilledButton.styleFrom(
                             backgroundColor: AppColors.red,
-                            elevation: 0,
                           ),
-                          child: const Text(
-                            'Delete All',
-                            style: TextStyle(color: Colors.white),
-                          ),
+                          child: const Text('Delete All'),
                         ),
                       ],
                     ),
@@ -623,14 +585,11 @@ class _SettingsBody extends StatelessWidget {
                   foregroundColor: AppColors.red,
                   side: const BorderSide(color: AppColors.red),
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
                 ),
               ),
 
               const SizedBox(height: 12),
-              
+
               OutlinedButton.icon(
                 icon: const Icon(Icons.cleaning_services_rounded, size: 18),
                 label: const Text(
@@ -639,12 +598,7 @@ class _SettingsBody extends StatelessWidget {
                 ),
                 onPressed: () => Get.find<ModelController>().clearCache(),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: context.text,
-                  side: BorderSide(color: context.border),
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
                 ),
               ),
 
@@ -678,26 +632,20 @@ class _SettingsBody extends StatelessWidget {
               _card(
                 context,
                 child: ListTile(
-                  leading: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: AppColors.orange.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.article_outlined,
-                        size: 18, color: AppColors.orange),
-                  ),
+                  leading: _iconTile(Icons.article_rounded, AppColors.orange),
                   title: Text(
                     'App Logs',
-                    style: TextStyle(color: context.text, fontSize: 14),
+                    style: TextStyle(color: context.text, fontSize: 15),
                   ),
                   subtitle: Text(
                     'View logs, errors & share with developers',
                     style: TextStyle(color: context.textD, fontSize: 12),
                   ),
-                  trailing: Icon(Icons.arrow_forward_ios_rounded,
-                      size: 14, color: context.textD),
+                  trailing: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 14,
+                    color: context.textD,
+                  ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 4,
@@ -715,13 +663,16 @@ class _SettingsBody extends StatelessWidget {
   }
 
   Widget _sectionHeader(BuildContext context, String text) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: context.textM,
-        letterSpacing: 0.3,
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: context.textD,
+          letterSpacing: 0.6,
+        ),
       ),
     );
   }
@@ -730,30 +681,41 @@ class _SettingsBody extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: context.bgPanel,
-        border: Border.all(color: context.border),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.border, width: 0.5),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: context.isDark ? 0.25 : 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
-      child: child,
+      // Material ancestor so ListTile ink splashes stay visible.
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: child,
+      ),
+    );
+  }
+
+  /// iOS Settings-style solid icon tile.
+  Widget _iconTile(IconData icon, Color color) {
+    return Container(
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Icon(icon, size: 17, color: Colors.white),
     );
   }
 
   Widget _statusChip(BuildContext context, String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
+    return GlassPill(label: text, color: color);
   }
 }
 
@@ -775,12 +737,16 @@ class _HardwareSettingsCardState extends State<_HardwareSettingsCard> {
   static Map<String, dynamic> _detectBestConfig() {
     if (!Platform.isAndroid && !Platform.isIOS) {
       // Desktop: CPU is safest, Vulkan if available
-      return {'backend': 'cpu', 'gpuLayers': 0, 'reason': 'CPU mode — most compatible on desktop'};
+      return {
+        'backend': 'cpu',
+        'gpuLayers': 0,
+        'reason': 'CPU mode — most compatible on desktop',
+      };
     }
 
     // Android/iOS: detect available RAM and processor count
     final cores = Platform.numberOfProcessors;
-    
+
     if (cores >= 8) {
       // High-end device (e.g. Snapdragon 8 Gen 2+, Dimensity 9000+)
       return {
@@ -864,176 +830,216 @@ class _HardwareSettingsCardState extends State<_HardwareSettingsCard> {
     return Container(
       decoration: BoxDecoration(
         color: context.bgPanel,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: context.border),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: context.border, width: 0.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: context.isDark ? 0.25 : 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Recommended Auto Config ──
-          Row(
-            children: [
-              Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.accent),
-              const SizedBox(width: 8),
-              Text(
-                'Compute Device',
-                style: TextStyle(color: context.text, fontSize: 15, fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Current: $_currentConfigLabel',
-            style: TextStyle(color: context.textM, fontSize: 12),
-          ),
-          const SizedBox(height: 12),
-
-          // Recommended button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _applyAutoConfig,
-              icon: const Icon(Icons.tune_rounded, size: 16),
-              label: const Text('Apply Recommended Settings'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Recommended Auto Config ──
+            Row(
               children: [
-                Icon(Icons.info_outline_rounded, size: 14, color: AppColors.accent),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    autoConfig['reason'] as String,
-                    style: TextStyle(color: context.textM, fontSize: 11),
+                _tileForHardware(context),
+                const SizedBox(width: 10),
+                Text(
+                  'Compute Device',
+                  style: TextStyle(
+                    color: context.text,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 4),
+            Text(
+              'Current: $_currentConfigLabel',
+              style: TextStyle(color: context.textM, fontSize: 12),
+            ),
+            const SizedBox(height: 12),
 
-          const SizedBox(height: 16),
-
-          // ── Manual Override Toggle ──
-          InkWell(
-            onTap: () => setState(() => _showManual = !_showManual),
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+            // Recommended button
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _applyAutoConfig,
+                icon: const Icon(Icons.tune_rounded, size: 16),
+                label: const Text('Apply Recommended Settings'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: context.accent.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Row(
                 children: [
                   Icon(
-                    _showManual ? Icons.expand_less : Icons.expand_more,
-                    size: 18,
-                    color: context.textM,
+                    Icons.info_outline_rounded,
+                    size: 14,
+                    color: context.accent,
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Manual Override',
-                    style: TextStyle(
-                      color: context.textM,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      autoConfig['reason'] as String,
+                      style: TextStyle(color: context.textM, fontSize: 11),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
 
-          if (_showManual) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _buildBackendButton('CPU', 'cpu'),
-                const SizedBox(width: 8),
-                _buildBackendButton('Vulkan', 'vulkan'),
-                const SizedBox(width: 8),
-                _buildBackendButton('OpenCL', 'opencl'),
-              ],
-            ),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'GPU Layers',
-                  style: TextStyle(color: context.text, fontSize: 14),
+
+            // ── Manual Override Toggle ──
+            InkWell(
+              onTap: () => setState(() => _showManual = !_showManual),
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Icon(
+                      _showManual ? Icons.expand_less : Icons.expand_more,
+                      size: 18,
+                      color: context.textM,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Manual Override',
+                      style: TextStyle(
+                        color: context.textM,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: context.bgInput,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _gpuLayers.toInt().toString(),
-                    style: TextStyle(color: context.text, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-            SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                activeTrackColor: AppColors.accent,
-                inactiveTrackColor: context.border,
-                thumbColor: AppColors.accent,
-                overlayColor: AppColors.accent.withValues(alpha: 0.2),
               ),
-              child: Slider(
+            ),
+
+            if (_showManual) ...[
+              const SizedBox(height: 12),
+              // iOS segmented control
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: context.bgHover.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    _buildBackendButton('CPU', 'cpu'),
+                    _buildBackendButton('Vulkan', 'vulkan'),
+                    _buildBackendButton('OpenCL', 'opencl'),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'GPU Layers',
+                    style: TextStyle(color: context.text, fontSize: 14),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.bgHover.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      _gpuLayers.toInt().toString(),
+                      style: TextStyle(
+                        color: context.text,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Slider(
                 value: _gpuLayers,
                 min: 0,
                 max: 99,
                 divisions: 99,
                 onChanged: _backend == 'cpu' ? null : _saveGpuLayers,
               ),
-            ),
-            Text(
-              'If the app crashes when loading a model, reduce GPU layers or switch to CPU. Reload the model after changing settings.',
-              style: TextStyle(color: context.textD, fontSize: 11, height: 1.4),
-            ),
+              Text(
+                'If the app crashes when loading a model, reduce GPU layers or switch to CPU. Reload the model after changing settings.',
+                style: TextStyle(
+                  color: context.textD,
+                  fontSize: 11,
+                  height: 1.4,
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
+    );
+  }
+
+  Widget _tileForHardware(BuildContext context) {
+    return Container(
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        color: context.accent,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const Icon(Icons.memory_rounded, size: 17, color: Colors.white),
     );
   }
 
   Widget _buildBackendButton(String label, String value) {
     final selected = _backend == value;
     return Expanded(
-      child: InkWell(
+      child: GestureDetector(
         onTap: () => _saveBackend(value),
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.accent : context.bgInput,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: selected ? AppColors.accent : context.border,
-            ),
+            color: selected
+                ? (context.isDark ? const Color(0xFF636366) : Colors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : const [],
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                color: selected ? Colors.white : context.text,
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                color: selected ? context.text : context.textM,
+                fontSize: 12.5,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),
               textAlign: TextAlign.center,
             ),
@@ -1043,4 +1049,3 @@ class _HardwareSettingsCardState extends State<_HardwareSettingsCard> {
     );
   }
 }
-
