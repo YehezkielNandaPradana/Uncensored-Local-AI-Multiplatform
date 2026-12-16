@@ -6,18 +6,19 @@ class ThemeController extends GetxController {
   final _box = Hive.box('settings');
   final _key = 'isDarkMode';
 
-  // Observable state
-  final RxBool _isDarkMode = true.obs;
+  // Observable state — Liquid Glass light theme is the default.
+  final RxBool _isDarkMode = false.obs;
 
   bool get isDarkMode => _isDarkMode.value;
 
-  ThemeMode get themeMode => _isDarkMode.value ? ThemeMode.dark : ThemeMode.light;
+  ThemeMode get themeMode =>
+      _isDarkMode.value ? ThemeMode.dark : ThemeMode.light;
 
   @override
   void onInit() {
     super.onInit();
-    // Default to dark mode if not set
-    _isDarkMode.value = _box.get(_key, defaultValue: true);
+    // Default to the light Liquid Glass theme if not set
+    _isDarkMode.value = _box.get(_key, defaultValue: false);
   }
 
   void toggleTheme() {
