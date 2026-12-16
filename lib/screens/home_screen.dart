@@ -8,6 +8,7 @@ import '../controllers/theme_controller.dart';
 import '../services/llm_service.dart';
 import '../widgets/chat_sidebar.dart';
 import '../widgets/chat_bubble.dart';
+import '../widgets/liquid_glass.dart';
 import '../widgets/typing_indicator.dart';
 import 'model_library_screen.dart';
 import 'settings_screen.dart';
@@ -127,123 +128,111 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Container(
           color: Colors.black.withValues(alpha: 0.55),
           child: Center(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 40),
-              padding: const EdgeInsets.all(28),
-              decoration: BoxDecoration(
-                color: context.bgPanel,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.accent.withValues(alpha: 0.3),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.accent.withValues(alpha: 0.1),
-                    blurRadius: 40,
-                    spreadRadius: 5,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Circular progress
-                  SizedBox(
-                    width: 80,
-                    height: 80,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SizedBox(
-                          width: 80,
-                          height: 80,
-                          child: CircularProgressIndicator(
-                            value: progress <= 0 ? null : progress.clamp(0.0, 1.0),
-                            strokeWidth: 5,
-                            backgroundColor: context.border,
-                            valueColor: const AlwaysStoppedAnimation(
-                              AppColors.accent,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: LiquidGlass(
+                radius: 28,
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Circular progress
+                    SizedBox(
+                      width: 80,
+                      height: 80,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox(
+                            width: 80,
+                            height: 80,
+                            child: CircularProgressIndicator(
+                              value: progress <= 0
+                                  ? null
+                                  : progress.clamp(0.0, 1.0),
+                              strokeWidth: 5,
+                              backgroundColor: context.border,
+                              valueColor: const AlwaysStoppedAnimation(
+                                AppColors.accent,
+                              ),
                             ),
                           ),
-                        ),
-                        if (percent > 0)
-                          Text(
-                            '$percent%',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: context.text,
+                          if (percent > 0)
+                            Text(
+                              '$percent%',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: context.text,
+                              ),
                             ),
-                          ),
-                        if (percent <= 0)
-                          Icon(
-                            Icons.hourglass_empty_rounded,
-                            size: 24,
-                            color: context.textD,
-                          ),
-                      ],
+                          if (percent <= 0)
+                            Icon(
+                              Icons.hourglass_empty_rounded,
+                              size: 24,
+                              color: context.textD,
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 20),
 
-                  // Model name
-                  Text(
-                    displayName,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: context.text,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Status message
-                  Text(
-                    msg.isNotEmpty ? msg : 'Importing file...',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: context.textM,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  
-                  // Hint for large models
-                  if (progress == 0)
+                    // Model name
                     Text(
-                      'Large models (5GB+) take about 30-50 seconds for Android to process. Please wait.',
+                      displayName,
                       style: TextStyle(
-                        fontSize: 10,
-                        color: context.textD,
-                        fontStyle: FontStyle.italic,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: context.text,
                       ),
                       textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  const SizedBox(height: 20),
+                    const SizedBox(height: 8),
 
-                  // Cancel button
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () => _modelCtrl.cancelImport(),
-                      icon: const Icon(Icons.close_rounded, size: 16),
-                      label: const Text('Cancel'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.red,
-                        side: BorderSide(
-                          color: AppColors.red.withValues(alpha: 0.4),
+                    // Status message
+                    Text(
+                      msg.isNotEmpty ? msg : 'Importing file...',
+                      style: TextStyle(fontSize: 12, color: context.textM),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Hint for large models
+                    if (progress == 0)
+                      Text(
+                        'Large models (5GB+) take about 30-50 seconds for Android to process. Please wait.',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: context.textD,
+                          fontStyle: FontStyle.italic,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                        textAlign: TextAlign.center,
+                      ),
+                    const SizedBox(height: 20),
+
+                    // Cancel button
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _modelCtrl.cancelImport(),
+                        icon: const Icon(Icons.close_rounded, size: 16),
+                        label: const Text('Cancel'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.red,
+                          side: BorderSide(
+                            color: AppColors.red.withValues(alpha: 0.4),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -262,75 +251,74 @@ class _HomeScreenState extends State<HomeScreen> {
       resizeToAvoidBottomInset: true,
       // ── Left drawer for chat history ──
       drawer: Drawer(
-        backgroundColor: context.bg,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         child: SafeArea(
-          child: Column(
-            children: [
-              // Drawer header
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: context.border, width: 0.5),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+            child: LiquidGlass(
+              radius: 28,
+              child: Column(
+                children: [
+                  // Drawer header
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 12, 8),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: context.accent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.bolt_rounded,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Chat History',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: context.text,
+                          ),
+                        ),
+                        const Spacer(),
+                        // New chat button in drawer header
+                        GlassIconButton(
+                          icon: Icons.edit_square,
+                          size: 36,
+                          tooltip: 'New Chat',
+                          onTap: () {
+                            _chatCtrl.newChat();
+                            Navigator.pop(context); // close drawer
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        gradient: AppColors.accentGradient,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.bolt_rounded,
-                        size: 18,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Chat History',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: context.text,
-                      ),
-                    ),
-                    const Spacer(),
-                    // New chat button in drawer header
-                    IconButton(
-                      icon: Icon(
-                        Icons.edit_square,
-                        size: 20,
-                        color: context.textM,
-                      ),
-                      onPressed: () {
+                  // Chat list
+                  Expanded(
+                    child: ChatSidebar(
+                      onNewChat: () {
                         _chatCtrl.newChat();
-                        Navigator.pop(context); // close drawer
+                        Navigator.pop(context);
                       },
-                      tooltip: 'New Chat',
+                      onSelectChat: (id) {
+                        _chatCtrl.switchChat(id);
+                        Navigator.pop(context);
+                      },
+                      onDeleteChat: (id) => _chatCtrl.deleteChat(id),
+                      showNewChatButton: false,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              // Chat list
-              Expanded(
-                child: ChatSidebar(
-                  onNewChat: () {
-                    _chatCtrl.newChat();
-                    Navigator.pop(context);
-                  },
-                  onSelectChat: (id) {
-                    _chatCtrl.switchChat(id);
-                    Navigator.pop(context);
-                  },
-                  onDeleteChat: (id) => _chatCtrl.deleteChat(id),
-                  showNewChatButton: false,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -348,45 +336,31 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: context.bg,
-          border: Border(top: BorderSide(color: context.border, width: 0.5)),
-        ),
-        child: NavigationBar(
-          selectedIndex: _mobileTabIndex,
-          onDestinationSelected: (i) => setState(() => _mobileTabIndex = i),
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          indicatorColor: AppColors.accent.withOpacity(0.15),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          height: 64,
-          destinations: [
-            NavigationDestination(
-              icon: Icon(Icons.chat_outlined, color: context.textM),
-              selectedIcon: const Icon(
-                Icons.chat_rounded,
-                color: AppColors.accent,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+          child: LiquidGlassBottomBar(
+            index: _mobileTabIndex,
+            onChanged: (i) => setState(() => _mobileTabIndex = i),
+            items: const [
+              GlassBarItem(
+                icon: Icons.chat_bubble_outline_rounded,
+                selectedIcon: Icons.chat_bubble_rounded,
+                label: 'Chat',
               ),
-              label: 'Chat',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.widgets_outlined, color: context.textM),
-              selectedIcon: const Icon(
-                Icons.widgets_rounded,
-                color: AppColors.accent,
+              GlassBarItem(
+                icon: Icons.widgets_outlined,
+                selectedIcon: Icons.widgets_rounded,
+                label: 'Models',
               ),
-              label: 'Models',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined, color: context.textM),
-              selectedIcon: const Icon(
-                Icons.settings_rounded,
-                color: AppColors.accent,
+              GlassBarItem(
+                icon: Icons.settings_outlined,
+                selectedIcon: Icons.settings_rounded,
+                label: 'Settings',
               ),
-              label: 'Settings',
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -396,73 +370,55 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: [
         // Mobile top bar — minimal with SafeArea for status bar
-        SafeArea(
-          bottom: false,
-          child: _buildMobileTopBar(),
-        ),
+        SafeArea(bottom: false, child: _buildMobileTopBar()),
         // Model loading progress banner
         Obx(() {
           if (!_modelCtrl.isLoadingModel.value) return const SizedBox.shrink();
           final progress = _modelCtrl.loadingProgress.value;
           final percent = (progress * 100).clamp(0, 100).toInt();
           final msg = _modelCtrl.loadingStatusMsg.value;
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.orange.withValues(alpha: 0.1),
-              border: Border(
-                bottom: BorderSide(color: AppColors.orange.withValues(alpha: 0.3)),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(AppColors.orange),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        msg.isNotEmpty ? msg : 'Loading model...',
-                        style: TextStyle(fontSize: 12, color: context.text),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.orange.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        '$percent%',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.orange,
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: LiquidGlass(
+              radius: 16,
+              shadow: false,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(context.accent),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: progress.clamp(0.0, 1.0),
-                    minHeight: 4,
-                    backgroundColor: context.border,
-                    valueColor: const AlwaysStoppedAnimation(AppColors.orange),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          msg.isNotEmpty ? msg : 'Loading model...',
+                          style: TextStyle(fontSize: 12, color: context.text),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      GlassPill(label: '$percent%', color: context.accent),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: progress.clamp(0.0, 1.0),
+                      minHeight: 5,
+                      backgroundColor: context.borderFaint,
+                      valueColor: AlwaysStoppedAnimation(context.accent),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         }),
@@ -473,91 +429,101 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildMobileTopBar() {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(
-        color: context.bg,
-        border: Border(bottom: BorderSide(color: context.border, width: 0.5)),
-      ),
-      child: Row(
-        children: [
-          // Sidebar / history button — opens drawer from left
-          IconButton(
-            icon: Icon(Icons.menu_rounded, size: 22, color: context.textM),
-            onPressed: () => _mobileScaffoldKey.currentState?.openDrawer(),
-            tooltip: 'Chat History',
-          ),
+    return GlassBar(
+      child: SizedBox(
+        height: 56,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              // Sidebar / history button — opens drawer from left
+              GlassIconButton(
+                icon: Icons.menu_rounded,
+                size: 38,
+                onTap: () => _mobileScaffoldKey.currentState?.openDrawer(),
+                tooltip: 'Chat History',
+              ),
 
-          // Model selector dropdown
-          Expanded(
-            child: Center(
-              child: Obx(() {
-                final fname = _modelCtrl.selectedModelFilename.value;
-                final info = fname != null
-                    ? _modelCtrl.getModelInfo(fname)
-                    : null;
-                final loaded = _llm.isLoaded.value;
-                final isLoading = _llm.isLoadingModel.value;
-                final label = isLoading
-                    ? 'Loading...'
-                    : loaded
-                    ? (info?.name ?? fname ?? 'Model')
-                    : 'No model selected';
+              // Model selector dropdown
+              Expanded(
+                child: Center(
+                  child: Obx(() {
+                    final fname = _modelCtrl.selectedModelFilename.value;
+                    final info = fname != null
+                        ? _modelCtrl.getModelInfo(fname)
+                        : null;
+                    final loaded = _llm.isLoaded.value;
+                    final isLoading = _llm.isLoadingModel.value;
+                    final label = isLoading
+                        ? 'Loading...'
+                        : loaded
+                        ? (info?.name ?? fname ?? 'Model')
+                        : 'No model selected';
 
-                return GestureDetector(
-                  onTap: () => _showModelPicker(context),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Status dot
-                      Container(
-                        width: 7,
-                        height: 7,
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isLoading
-                              ? AppColors.orange
-                              : loaded
-                              ? AppColors.green
-                              : AppColors.red,
+                    return PressableScale(
+                      onTap: () => _showModelPicker(context),
+                      child: LiquidGlass(
+                        radius: 999,
+                        shadow: false,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Status dot
+                            Container(
+                              width: 7,
+                              height: 7,
+                              margin: const EdgeInsets.only(right: 6),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isLoading
+                                    ? AppColors.orange
+                                    : loaded
+                                    ? AppColors.green
+                                    : AppColors.red,
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: loaded
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: loaded ? context.text : context.textD,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 18,
+                              color: context.textM,
+                            ),
+                          ],
                         ),
                       ),
-                      Flexible(
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: loaded
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            color: loaded ? context.text : context.textD,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 18,
-                        color: context.textM,
-                      ),
-                    ],
-                  ),
-                );
-              }),
-            ),
-          ),
+                    );
+                  }),
+                ),
+              ),
 
-          // New chat button — on the right
-          IconButton(
-            icon: Icon(Icons.edit_square, size: 20, color: context.textM),
-            onPressed: () => _chatCtrl.newChat(),
-            tooltip: 'New Chat',
+              // New chat button — on the right
+              GlassIconButton(
+                icon: Icons.edit_square,
+                size: 38,
+                onTap: () => _chatCtrl.newChat(),
+                tooltip: 'New Chat',
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -572,10 +538,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: context.bg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (_) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -658,9 +620,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: 32,
                     decoration: BoxDecoration(
                       color: isActive
-                          ? AppColors.green.withOpacity(0.15)
+                          ? AppColors.green.withValues(alpha: 0.15)
                           : isLoading
-                          ? AppColors.orange.withOpacity(0.15)
+                          ? AppColors.orange.withValues(alpha: 0.15)
                           : context.bgHover,
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -741,19 +703,17 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           // Sidebar
           if (_sidebarOpen)
-            SizedBox(
-              width: 260,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: context.bgSidebar,
-                  border: Border(
-                    right: BorderSide(color: context.border, width: 0.5),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+              child: SizedBox(
+                width: 260,
+                child: LiquidGlass(
+                  radius: 24,
+                  child: ChatSidebar(
+                    onNewChat: () => _chatCtrl.newChat(),
+                    onSelectChat: (id) => _chatCtrl.switchChat(id),
+                    onDeleteChat: (id) => _chatCtrl.deleteChat(id),
                   ),
-                ),
-                child: ChatSidebar(
-                  onNewChat: () => _chatCtrl.newChat(),
-                  onSelectChat: (id) => _chatCtrl.switchChat(id),
-                  onDeleteChat: (id) => _chatCtrl.deleteChat(id),
                 ),
               ),
             ),
@@ -780,164 +740,160 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildDesktopTopBar() {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: context.bg,
-        border: Border(bottom: BorderSide(color: context.border, width: 0.5)),
-      ),
-      child: Row(
-        children: [
-          // Sidebar toggle
-          IconButton(
-            icon: Icon(
-              _sidebarOpen
-                  ? Icons.view_sidebar_rounded
-                  : Icons.view_sidebar_outlined,
-              size: 20,
-              color: context.textM,
-            ),
-            onPressed: () => setState(() => _sidebarOpen = !_sidebarOpen),
-            tooltip: 'Toggle sidebar',
-          ),
+    return GlassBar(
+      child: SizedBox(
+        height: 56,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              // Sidebar toggle
+              GlassIconButton(
+                icon: _sidebarOpen
+                    ? Icons.view_sidebar_rounded
+                    : Icons.view_sidebar_outlined,
+                size: 38,
+                onTap: () => setState(() => _sidebarOpen = !_sidebarOpen),
+                tooltip: 'Toggle sidebar',
+              ),
 
-          const SizedBox(width: 8),
+              const SizedBox(width: 8),
 
-          // Model selector dropdown
-          Obx(() {
-            final fname = _modelCtrl.selectedModelFilename.value;
-            final info = fname != null ? _modelCtrl.getModelInfo(fname) : null;
-            return InkWell(
-              onTap: () => Get.toNamed('/models'),
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: context.bgHover.withOpacity(0.5),
-                ),
-                child: Row(
+              // Model selector dropdown
+              Obx(() {
+                final fname = _modelCtrl.selectedModelFilename.value;
+                final info = fname != null
+                    ? _modelCtrl.getModelInfo(fname)
+                    : null;
+                return PressableScale(
+                  onTap: () => Get.toNamed('/models'),
+                  child: LiquidGlass(
+                    radius: 999,
+                    shadow: false,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          info?.name ?? (fname ?? 'Select Model'),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: context.text,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 20,
+                          color: context.textM,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+
+              const Spacer(),
+
+              // Engine status
+              Obx(
+                () => Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      info?.name ?? (fname ?? 'Select Model'),
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: context.text,
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _llm.isLoadingModel.value
+                            ? AppColors.orange
+                            : _llm.isLoaded.value
+                            ? AppColors.green
+                            : AppColors.red,
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 20,
-                      color: context.textM,
+                    const SizedBox(width: 6),
+                    Text(
+                      _llm.isLoadingModel.value
+                          ? 'Loading... ${(_llm.loadingProgress.value * 100).toInt()}%'
+                          : _llm.isLoaded.value
+                          ? 'Ready'
+                          : 'No Model',
+                      style: TextStyle(fontSize: 12, color: context.textD),
                     ),
+                    if (_llm.isLoaded.value && !_llm.isLoadingModel.value) ...[
+                      const SizedBox(width: 8),
+                      // Unload button on desktop
+                      InkWell(
+                        onTap: () => _modelCtrl.unloadCurrentModel(),
+                        borderRadius: BorderRadius.circular(4),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.eject_rounded,
+                                size: 14,
+                                color: AppColors.orange,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                'Unload',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: context.textD,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (_llm.isGenerating.value) ...[
+                      const SizedBox(width: 12),
+                      Text(
+                        '${_llm.tokensPerSecond.value.toStringAsFixed(1)} t/s',
+                        style: TextStyle(fontSize: 12, color: context.textM),
+                      ),
+                    ],
                   ],
                 ),
               ),
-            );
-          }),
 
-          const Spacer(),
+              const SizedBox(width: 8),
 
-          // Engine status
-          Obx(
-            () => Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _llm.isLoadingModel.value
-                        ? AppColors.orange
-                        : _llm.isLoaded.value
-                        ? AppColors.green
-                        : AppColors.red,
-                  ),
+              // Theme toggle
+              Obx(
+                () => GlassIconButton(
+                  icon: _themeCtrl.isDarkMode
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
+                  size: 38,
+                  onTap: () => _themeCtrl.toggleTheme(),
+                  tooltip: 'Toggle theme',
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  _llm.isLoadingModel.value
-                      ? 'Loading... ${(_llm.loadingProgress.value * 100).toInt()}%'
-                      : _llm.isLoaded.value
-                      ? 'Ready'
-                      : 'No Model',
-                  style: TextStyle(fontSize: 12, color: context.textD),
-                ),
-                if (_llm.isLoaded.value && !_llm.isLoadingModel.value) ...[
-                  const SizedBox(width: 8),
-                  // Unload button on desktop
-                  InkWell(
-                    onTap: () => _modelCtrl.unloadCurrentModel(),
-                    borderRadius: BorderRadius.circular(4),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.eject_rounded,
-                            size: 14,
-                            color: AppColors.orange,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            'Unload',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: context.textD,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                if (_llm.isGenerating.value) ...[
-                  const SizedBox(width: 12),
-                  Text(
-                    '${_llm.tokensPerSecond.value.toStringAsFixed(1)} t/s',
-                    style: TextStyle(fontSize: 12, color: context.textM),
-                  ),
-                ],
-              ],
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          // Theme toggle
-          Obx(
-            () => IconButton(
-              icon: Icon(
-                _themeCtrl.isDarkMode
-                    ? Icons.light_mode_outlined
-                    : Icons.dark_mode_outlined,
-                size: 20,
-                color: context.textM,
               ),
-              onPressed: () => _themeCtrl.toggleTheme(),
-              tooltip: 'Toggle theme',
-            ),
-          ),
 
-          // Settings
-          IconButton(
-            icon: Icon(Icons.settings_outlined, size: 20, color: context.textM),
-            onPressed: () => Get.toNamed('/settings'),
-            tooltip: 'Settings',
+              const SizedBox(width: 8),
+
+              // Settings
+              GlassIconButton(
+                icon: Icons.settings_outlined,
+                size: 38,
+                onTap: () => Get.toNamed('/settings'),
+                tooltip: 'Settings',
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -977,7 +933,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   return ChatBubble(message: msg, showSpeed: isLastAi);
                 }
                 return const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: TypingIndicator(),
@@ -994,31 +950,36 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildWelcome() {
+    const suggestions = [
+      'Explain something complex',
+      'Help me write',
+      'Brainstorm ideas',
+    ];
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: AppColors.accentGradient,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Icon(
-                Icons.bolt_rounded,
-                size: 32,
-                color: Colors.white,
+            LiquidGlass(
+              radius: 999,
+              child: SizedBox(
+                width: 76,
+                height: 76,
+                child: Icon(
+                  Icons.bolt_rounded,
+                  size: 38,
+                  color: context.accent,
+                ),
               ),
             ),
             const SizedBox(height: 24),
             Text(
               'How can I help you?',
               style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
                 color: context.text,
               ),
             ),
@@ -1032,6 +993,35 @@ class _HomeScreenState extends State<HomeScreen> {
                 textAlign: TextAlign.center,
               ),
             ),
+            const SizedBox(height: 22),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final s in suggestions)
+                  PressableScale(
+                    onTap: () {
+                      _msgController.text = s;
+                      _msgController.selection = TextSelection.fromPosition(
+                        TextPosition(offset: s.length),
+                      );
+                    },
+                    child: LiquidGlass(
+                      radius: 999,
+                      shadow: false,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      child: Text(
+                        s,
+                        style: TextStyle(fontSize: 13, color: context.textM),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -1039,21 +1029,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildInputArea() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.bgInput,
-          border: Border.all(color: context.border),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(context.isDark ? 0.15 : 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+      child: LiquidGlass(
+        radius: 28,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -1094,7 +1073,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       )
                     : _circleButton(
                         icon: Icons.arrow_upward_rounded,
-                        color: AppColors.accent,
+                        color: context.accent,
                         onTap: _send,
                         tooltip: 'Send',
                       ),
@@ -1114,13 +1093,23 @@ class _HomeScreenState extends State<HomeScreen> {
   }) {
     return Tooltip(
       message: tooltip,
-      child: InkWell(
+      child: PressableScale(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        pressedScale: 0.9,
         child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.35),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Icon(icon, size: 20, color: Colors.white),
         ),
       ),
